@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>강남 매물·손님 빠른 매칭 & 내놓기 샘플</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-soft: #faf8f5;
+      --ink: #1e1d1b;
+      --muted: #67625b;
+      --accent: #1f4e46;
+      --accent-soft: #e6efed;
+      --warm: #b85d19;
+      --warm-soft: #fdf1e8;
+      --line: #e3ddd3;
+      --danger: #b42318;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+    header {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 12px 10px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .panel.active { display: block; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+      .tabs { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--ink);
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 14px;
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-warm {
+      background: var(--warm);
+      color: #fff;
+    }
+    .btn-soft {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    .btn-call {
+      background: #166534;
+      color: #fff;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .search-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .score {
+      background: var(--warm-soft);
+      color: var(--warm);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 4px 0;
+    }
+    .memo-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .memo-row input {
+      padding: 8px 10px;
+      font-size: 13px;
+      background: #fff;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+    .note-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--warm-soft);
+      color: #5c2d0c;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badge">강남권 원룸 · 투룸 · 오피스텔 · 매매 샘플</div>
+      <h1>빠른 매칭 & 집주인 내놓기 도우미</h1>
+      <p class="sub">손님 조건 등록, 집주인 빠른 내놓기 접수, 그리고 조건 검색·원터치 전화를 한 화면에서 테스트할 수 있는 샘플입니다.</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('match')">1. 형님 매칭 · 빠른 검색</button>
+      <button class="tab-btn" onclick="switchTab('buyer')">2. 손님 조건 등록</button>
+      <button class="tab-btn" onclick="switchTab('owner')">3. 집주인 내놓기 접수</button>
+    </div>
+
+    <!-- 1. 매칭 & 빠른 검색 -->
+    <section id="tab-match" class="panel active">
+      <label for="quickSearch">빠른 검색 (예: 역삼 5억 6천, 논현 투룸, 대치 오피스텔)</label>
+      <div class="search-box">
+        <input id="quickSearch" type="text" placeholder="동·유형·금액을 입력해 보세요 (예: 역삼 5억 6천)" oninput="renderMatches()" />
+        <button class="btn-warm" type="button" onclick="startVoice()">🎤 음성 검색</button>
+        <button class="btn-soft" type="button" onclick="resetSearch()">초기화</button>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="filterType">물건 유형</label>
+          <select id="filterType" onchange="renderMatches()">
+            <option value="">전체</option>
+            <option value="원룸">원룸</option>
+            <option value="투룸">투룸</option>
+            <option value="오피스텔">오피스텔</option>
+            <option value="매매">매매</option>
+          </select>
+        </div>
+        <div>
+          <label for="filterDong">강남권 희망 동</label>
+          <select id="filterDong" onchange="renderMatches()">
+            <option value="">전체 동</option>
+            <option value="역삼동">역삼동</option>
+            <option value="삼성동">삼성동</option>
+            <option value="대치동">대치동</option>
+            <option value="논현동">논현동</option>
+            <option value="청담동">청담동</option>
+            <option value="압구정동">압구정동</option>
+            <option value="개포동">개포동</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="matchList" class="card-list"></div>
+
+      <div class="note-box">
+        <strong>안내:</strong> 브라우저 로컬 저장소(`localStorage`)에 샘플 데이터가 저장됩니다. 실제 영업용으로 쓰실 때는 백업/복원 기능과 별도 서버·DB 연동을 붙이는 것이 안전합니다.
+      </div>
+    </section>
+
+    <!-- 2. 손님 조건 등록 -->
+    <section id="tab-buyer" class="panel">
+      <div class="grid">
+        <div>
+          <label for="bName">손님 이름</label>
+          <input id="bName" type="text" placeholder="예: 김민수 손님" />
+        </div>
+        <div>
+          <label for="bPhone">연락처</label>
+          <input id="bPhone" type="tel" placeholder="010-1234-5678" />
+        </div>
+        <div>
+          <label for="bType">원하는 유형</label>
+          <select id="bType">
+            <option value="매매">매매</option>
+            <option value="오피스텔">오피스텔</option>
+            <option value="투룸">투룸</option>
+            <option value="원룸">원룸</option>
+          </select>
+        </div>
+        <div>
+          <label for="bDong">희망 동</label>
+          <select id="bDong">
+            <option value="역삼동">역삼동</option>
+            <option value="삼성동">삼성동</option>
+            <option value="대치동">대치동</option>
+            <option value="논현동">논현동</option>
+            <option value="청담동">청담동</option>
+            <option value="압구정동">압구정동</option>
+            <option value="개포동">개포동</option>
+          </select>
+        </div>
+        <div>
+          <label for="bBudget">희망 금액 (만원 단위, 예: 56000 = 5억 6천)</label>
+          <input id="bBudget" type="number" placeholder="56000" />
+        </div>
+        <div>
+          <label for="bNote">상세 조건 / 메모</label>
+          <input id="bNote" type="text" placeholder="예: 주차 1대 필수, 5억 6천 전후 매매" />
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-primary" type="button" onclick="addBuyer()">손님 조건 저장</button>
+      </div>
+    </section>
+
+    <!-- 3. 집주인 내놓기 접수 -->
+    <section id="tab-owner" class="panel">
+      <div class="grid">
+        <div>
+          <label for="oDong">물건 소재 동</label>
+          <select id="oDong">
+            <option value="역삼동">역삼동</option>
+            <option value="삼성동">삼성동</option>
+            <option value="대치동">대치동</option>
+            <option value="논현동">논현동</option>
+            <option value="청담동">청담동</option>
+            <option value="압구정동">압구정동</option>
+            <option value="개포동">개포동</option>
+          </select>
+        </div>
+        <div>
+          <label for="oType">물건 유형</label>
+          <select id="oType">
+            <option value="매매">매매</option>
+            <option value="오피스텔">오피스텔</option>
+            <option value="투룸">투룸</option>
+            <option value="원룸">원룸</option>
+          </select>
+        </div>
+        <div>
+          <label for="oPrice">희망 금액 (만원 단위, 예: 56000 = 5억 6천)</label>
+          <input id="oPrice" type="number" placeholder="56000" />
+        </div>
+        <div>
+          <label for="oPhone">집주인 연락처</label>
+          <input id="oPhone" type="tel" placeholder="010-9876-5432" />
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-warm" type="button" onclick="applyOwnerToMatch()">내놓기 접수 & 맞는 손님 바로 찾기</button>
+      </div>
+      <div id="ownerList" class="card-list"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "gangnam_match_sample_v1";
+    const defaultData = {
+      buyers: [
+        { id: 1, name: "박지훈 손님", phone: "010-2211-3344", type: "매매", dong: "역삼동", budgetMan: 56000, note: "역삼동 5억 6천 전후 매매, 빠른 입주 가능", memo: "12/04 상담: 금액 5억6천선 희망" },
+        { id: 2, name: "이서연 손님", phone: "010-5566-7788", type: "투룸", dong: "논현동", budgetMan: 45000, note: "논현동 신축 투룸 전세/매매 관심", memo: "12/07 통화: 주차 중요" },
+        { id: 3, name: "최현우 손님", phone: "010-8899-0011", type: "오피스텔", dong: "대치동", budgetMan: 32000, note: "대치동 역세권 오피스텔, 실거주 겸용", memo: "" },
+        { id: 4, name: "정유진 손님", phone: "010-4433-2211", type: "원룸", dong: "역삼동", budgetMan: 22000, note: "역삼역 도보 5분 원룸, 관리비 낮은 곳", memo: "" }
+      ],
+      listings: [
+        { id: 101, dong: "역삼동", type: "매매", priceMan: 56000, phone: "010-7777-1111" }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : structuredClone(defaultData);
+      } catch {
+        return structuredClone(defaultData);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab-btn").forEach((b, i) => {
+        const keys = ["match", "buyer", "owner"];
+        b.classList.toggle("active", keys[i] === name);
+      });
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      if (name === "match") renderMatches();
+      if (name === "owner") renderOwners();
+    }
+
+    function parseMoneyToMan(text) {
+      if (!text) return null;
+      const clean = text.replace(/,/g, "").replace(/\s+/g, "");
+      let total = 0;
+      const eokMatch = clean.match(/(\d+)억/);
+      const cheonMatch = clean.match(/(\d+)천/);
+      const manMatch = clean.match(/(\d+)만/);
+      if (eokMatch) total += parseInt(eokMatch[1], 10) * 10000;
+      if (cheonMatch) total += parseInt(cheonMatch[1], 10) * 1000;
+      if (manMatch && !eokMatch && !cheonMatch) total += parseInt(manMatch[1], 10);
+      if (total > 0) return total;
+      const numOnly = clean.match(/^(\d{4,6})$/);
+      return numOnly ? parseInt(numOnly[1], 10) : null;
+    }
+
+    function formatMan(man) {
+      if (!man && man !== 0) return "-";
+      const eok = Math.floor(man / 10000);
+      const rem = man % 10000;
+      const cheon = Math.floor(rem / 1000);
+      const rest = rem % 1000;
+      let out = "";
+      if (eok > 0) out += `${eok}억 `;
+      if (cheon > 0) out += `${cheon}천`;
+      if (rest > 0) out += `${rest}`;
+      return (out.trim() || `${man}`) + "만원";
+    }
+
+    function renderMatches() {
+      const q = document.getElementById("quickSearch").value.trim();
+      const fType = document.getElementById("filterType").value;
+      const fDong = document.getElementById("filterDong").value;
+      const targetMan = parseMoneyToMan(q);
+
+      const dongs = ["역삼동", "삼성동", "대치동", "논현동", "청담동", "압구정동", "개포동"];
+      const types = ["원룸", "투룸", "오피스텔", "매매"];
+
+      const matchedDong = fDong || dongs.find(d => q.includes(d) || q.includes(d.replace("동", ""))) || "";
+      const matchedType = fType || types.find(t => q.includes(t)) || "";
+
+      const scored = state.buyers.map(b => {
+        let score = 50;
+        if (matchedDong && b.dong === matchedDong) score += 25;
+        if (matchedType && b.type === matchedType) score += 20;
+        if (targetMan && b.budgetMan) {
+          const diff = Math.abs(b.budgetMan - targetMan);
+          if (diff === 0) score += 30;
+          else if (diff <= 3000) score += 18;
+          else if (diff <= 8000) score += 8;
+        }
+        if (q) {
+          const ql = q.toLowerCase();
+          const hay = `${b.name} ${b.dong} ${b.type} ${b.note} ${b.memo}`.toLowerCase();
+          if (hay.includes(ql)) score += 10;
+        }
+        return { ...b, score };
+      });
+
+      const listEl = document.getElementById("matchList");
+      listEl.innerHTML = scored
+        .sort((a, b) => b.score - a.score)
+        .map(b => `
+          <div class="card">
+            <div class="card-top">
+              <strong>${b.name} · ${b.dong} ${b.type}</strong>
+              <span class="score">매칭 ${b.score}점</span>
+            </div>
+            <div class="meta">희망 금액: <strong>${formatMan(b.budgetMan)}</strong> · 연락처: ${b.phone}</div>
+            <div class="meta">${b.note || ""}</div>
+            ${b.memo ? `<div class="meta"><strong>최근 메모:</strong> ${b.memo}</div>` : ""}
+            <div class="actions" style="margin-top:8px;">
+              <a class="btn-call" href="tel:${b.phone.replace(/[^0-9]/g, "")}">📞 바로 전화</a>
+            </div>
+            <div class="memo-row">
+              <input id="memo-${b.id}" type="text" placeholder="통화 메모 남기기..." value="${b.memo || ""}" />
+              <button class="btn-soft" type="button" onclick="saveMemo(${b.id})">저장</button>
+            </div>
+          </div>
+        `).join("");
+    }
+
+    function saveMemo(id) {
+      const input = document.getElementById("memo-" + id);
+      const target = state.buyers.find(b => b.id === id);
+      if (!target || !input) return;
+      target.memo = input.value.trim();
+      saveState();
+      renderMatches();
+      showToast("통화 메모가 저장되었습니다.");
+    }
+
+    function addBuyer() {
+      const name = document.getElementById("bName").value.trim();
+      const phone = document.getElementById("bPhone").value.trim();
+      const type = document.getElementById("bType").value;
+      const dong = document.getElementById("bDong").value;
+      const budgetMan = parseInt(document.getElementById("bBudget").value, 10) || 0;
+      const note = document.getElementById("bNote").value.trim();
+
+      if (!name || !phone) {
+        showToast("손님 이름과 연락처를 입력해 주세요.");
+        return;
+      }
+
+      state.buyers.unshift({
+        id: Date.now(),
+        name,
+        phone,
+        type,
+        dong,
+        budgetMan,
+        note,
+        memo: ""
+      });
+      saveState();
+      document.getElementById("bName").value = "";
+      document.getElementById("bPhone").value = "";
+      document.getElementById("bBudget").value = "";
+      document.getElementById("bNote").value = "";
+      showToast("손님 조건이 등록되었습니다.");
+      switchTab("match");
+    }
+
+    function applyOwnerToMatch() {
+      const dong = document.getElementById("oDong").value;
+      const type = document.getElementById("oType").value;
+      const priceMan = parseInt(document.getElementById("oPrice").value, 10) || 0;
+      const phone = document.getElementById("oPhone").value.trim();
+
+      state.listings.unshift({
+        id: Date.now(),
+        dong,
+        type,
+        priceMan,
+        phone: phone || "연락처 미입력"
+      });
+      saveState();
+      renderOwners();
+
+      document.getElementById("filterDong").value = dong;
+      document.getElementById("filterType").value = type;
+      document.getElementById("quickSearch").value = priceMan ? formatMan(priceMan) : "";
+      showToast("내놓기 접수 완료! 맞는 손님을 찾습니다.");
+      switchTab("match");
+    }
+
+    function renderOwners() {
+      const el = document.getElementById("ownerList");
+      el.innerHTML = state.listings.map(l => `
+        <div class="card">
+          <div class="card-top">
+            <strong>[내놓기] ${l.dong} ${l.type}</strong>
+            <span class="score">${formatMan(l.priceMan)}</span>
+          </div>
+          <div class="meta">집주인 연락처: ${l.phone}</div>
+        </div>
+      `).join("");
+    }
+
+    function resetSearch() {
+      document.getElementById("quickSearch").value = "";
+      document.getElementById("filterType").value = "";
+      document.getElementById("filterDong").value = "";
+      renderMatches();
+    }
+
+    function startVoice() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast("이 브라우저는 음성 인식을 지원하지 않습니다.");
+        return;
+      }
+      const rec = new SpeechRecognition();
+      rec.lang = "ko-KR";
+      rec.onresult = e => {
+        const transcript = e.results[0][0].transcript;
+        document.getElementById("quickSearch").value = transcript;
+        renderMatches();
+        showToast(`음성 인식: "${transcript}"`);
+      };
+      rec.onerror = () => showToast("음성을 인식하지 못했습니다.");
+      rec.start();
+    }
+
+    renderMatches();
+    renderOwners();
+  </script>
+</body>
+</html>
